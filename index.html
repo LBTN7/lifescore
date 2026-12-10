@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>LifeScore — Your Life, Your Level</title>
+<style>
+:root{
+ --bg:#090d18;--panel:#111a2b;--panel2:#172238;
+ --text:#f4f6ff;--muted:#91a0b9;--accent:#8b7cff;
+ --accent2:#35d5c0;--border:#26334b;--danger:#ff647c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+body.light{--bg:#f1f3fa;--panel:#fff;--panel2:#edf0fa;--text:#172039;--muted:#64708a;--border:#dce1ed}
+body.green{--accent:#45d49b;--accent2:#a5e66c}
+body.pink{--accent:#f477bd;--accent2:#ffa36b}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.small{color:var(--muted);font-size:12px}
+.header-right{display:flex;gap:8px;align-items:center}
+.icon-btn,.btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:800}
+.btn.danger{color:var(--danger)}
+nav{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;margin-bottom:15px}
+nav button{white-space:nowrap;border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:11px 15px;border-radius:12px}
+nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+h1{font-size:26px;margin:5px 0}
+h2{font-size:17px;margin:0 0 15px}
+h3{font-size:14px;margin:0 0 8px}
+p{line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:17px;min-width:0}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+.big{font-size:38px;font-weight:900;letter-spacing:-2px}
+.accent{color:var(--accent)}
+.muted{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{height:9px;border-radius:20px;background:var(--panel2);overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .3s}
+.stat{font-size:24px;font-weight:850}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item-info{min-width:0}
+.item-info strong{display:block;overflow-wrap:anywhere}
+.item-info small{color:var(--muted)}
+.check{width:24px;height:24px;accent-color:var(--accent);flex-shrink:0}
+.form{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+input,textarea,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:11px;padding:12px;min-width:0}
+input[type=text],textarea{flex:1;width:100%}
+textarea{min-height:110px;resize:vertical}
+input[type=number]{width:90px}
+.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:var(--panel2);color:var(--muted)}
+.badge-card{background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:13px;text-align:center}
+.badge-card .emoji{font-size:27px}
+.badge-card.locked{opacity:.35;filter:grayscale(1)}
+.hidden{display:none!important}
+.section{display:none}
+.section.active{display:block}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+#toast.show{opacity:1}
+.bar-chart{display:flex;align-items:end;gap:8px;height:130px;padding-top:10px}
+.bar-col{flex:1;text-align:center;min-width:0}
+.bar{background:linear-gradient(var(--accent),var(--accent2));border-radius:7px 7px 2px 2px;min-height:3px}
+.bar-col small{font-size:10px;color:var(--muted)}
+.timer{text-align:center;padding:20px}
+.timer-display{font-size:54px;font-weight:900;letter-spacing:-2px;margin:12px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:30px}
+@media(max-width:700px){
+ .app{padding:14px}
+ .span-8,.span-6,.span-4{grid-column:span 12}
+ header{align-items:flex-start}
+ .big{font-size:32px}
+ .timer-display{font-size:46px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div>
+  <div class="logo">LIFE<span>SCORE</span> ✦</div>
+  <div class="small">YOUR LIFE, YOUR LEVEL</div>
+ </div>
+ <div class="header-right">
+  <span class="tag" id="coinHeader">🪙 0</span>
+  <button class="icon-btn" onclick="cycleTheme()">🎨</button>
+ </div>
+</header>
+
+<nav>
+ <button class="active" data-tab="home">🏠 Accueil</button>
+ <button data-tab="habits">🔥 Habitudes</button>
+ <button data-tab="tasks">🎯 Objectifs</button>
+ <button data-tab="stats">📊 Statistiques</button>
+ <button data-tab="journal">📔 Journal</button>
+ <button data-tab="focus">⏱️ Concentration</button>
+ <button data-tab="rewards">🏆 Récompenses</button>
+ <button data-tab="settings">⚙️ Réglages</button>
+</nav>
+
+<section id="home" class="section active">
+ <div class="row" style="margin-bottom:15px">
+  <div><div class="small" id="todayDate"></div><h1>Ton évolution ✨</h1></div>
+  <span class="tag" id="dayStreak">🔥 0 jour</span>
+ </div>
+ <div class="grid">
+  <div class="card span-8">
+   <div class="small">TON SCORE DU JOUR</div>
+   <div class="row">
+    <div class="big accent" id="dailyScore">0/100</div>
+    <div style="font-size:35px">⚡</div>
+   </div>
+   <div class="progress"><div id="dailyBar" style="width:0%"></div></div>
+   <div class="small" id="dailyText">Commence ta journée en validant une habitude.</div>
+  </div>
+  <div class="card span-4">
+   <div class="small">EXPÉRIENCE TOTALE</div>
+   <div class="big" id="xpTotal">0 XP</div>
+   <div class="tag" id="levelLabel">Niveau 1</div>
+  </div>
+  <div class="card span-4">
+   <div class="small">HABITUDES DU JOUR</div>
+   <div class="stat" id="habitCount">0/0</div>
+   <div class="small">Habitudes terminées</div>
+  </div>
+  <div class="card span-4">
+   <div class="small">OBJECTIFS TERMINÉS</div>
+   <div class="stat" id="taskCount">0</div>
+   <div class="small">Depuis tes débuts</div>
+  </div>
+  <div class="card span-4">
+   <div class="small">PIÈCES GAGNÉES</div>
+   <div class="stat" id="coinTotal">🪙 0</div>
+   <div class="small">À dépenser en thèmes</div>
+  </div>
+  <div class="card span-6">
+   <h2>🔥 Tes habitudes</h2>
+   <div id="homeHabits"></div>
+   <button class="btn" onclick="showTab('habits')">Voir toutes les habitudes →</button>
+  </div>
+  <div class="card span-6">
+   <h2>🎯 Tes missions du jour</h2>
+   <div id="homeMissions"></div>
+  </div>
+  <div class="card span-12">
+   <div class="row"><h2>📈 Ton niveau</h2><strong id="levelProgressText">0 / 100 XP</strong></div>
+   <div class="progress"><div id="levelBar" style="width:0%"></div></div>
+   <div class="small">Continue tes efforts pour débloquer le prochain niveau.</div>
+  </div>
+ </div>
+</section>
+
+<section id="habits" class="section">
+ <h1>🔥 Mes habitudes</h1>
+ <p class="muted">Construis ta routine, un jour après l'autre.</p>
+ <div class="card">
+  <h2>Ajouter une habitude</h2>
+  <div class="form">
+   <input id="habitInput" type="text" placeholder="Ex : Lire 20 minutes">
+   <button class="btn primary" onclick="addHabit()">+ Ajouter</button>
+  </div>
+  <div class="small">Chaque habitude terminée rapporte 20 XP et 5 pièces.</div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <div class="row"><h2>Ma liste quotidienne</h2><span class="tag" id="habitDate"></span></div>
+  <div id="habitList"></div>
+ </div>
+</section>
+
+<section id="tasks" class="section">
+ <h1>🎯 Mes objectifs</h1>
+ <p class="muted">Transforme tes idées en actions concrètes.</p>
+ <div class="card">
+  <h2>Créer un objectif</h2>
+  <div class="form">
+   <input id="taskInput" type="text" placeholder="Ex : Terminer mon projet">
+   <button class="btn primary" onclick="addTask()">+ Créer</button>
+  </div>
+  <div class="small">Un objectif terminé rapporte 50 XP et 15 pièces.</div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>À accomplir</h2>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section id="stats" class="section">
+ <h1>📊 Mes statistiques</h1>
+ <p class="muted">Observe tes progrès et ta régularité.</p>
+ <div class="grid">
+  <div class="card span-4"><div class="small">XP TOTAL</div><div class="stat" id="statsXP">0</div></div>
+  <div class="card span-4"><div class="small">HABITUDES VALIDÉES</div><div class="stat" id="statsHabits">0</div></div>
+  <div class="card span-4"><div class="small">OBJECTIFS TERMINÉS</div><div class="stat" id="statsTasks">0</div></div>
+  <div class="card span-12">
+   <h2>XP gagnés sur les 7 derniers jours</h2>
+   <div class="bar-chart" id="weekChart"></div>
+  </div>
+  <div class="card span-12">
+   <h2>🏅 Tes records</h2>
+   <div id="records"></div>
+  </div>
+ </div>
+</section>
+
+<section id="journal" class="section">
+ <h1>📔 Mon journal</h1>
+ <p class="muted">Garde une trace de tes journées et de tes pensées.</p>
+ <div class="card">
+  <h2>Comment s'est passée ta journée ?</h2>
+  <label class="small">Ton humeur</label>
+  <div class="form">
+   <select id="mood">
+    <option value="😄">😄 Excellente</option>
+    <option value="🙂">🙂 Bonne</option>
+    <option value="😐">😐 Moyenne</option>
+    <option value="😔">😔 Difficile</option>
+    <option value="😡">😡 Mauvaise</option>
+   </select>
+  </div>
+  <textarea id="journalText" placeholder="Écris ce que tu as envie de retenir de cette journée..."></textarea>
+  <button class="btn primary" style="margin-top:10px" onclick="saveJournal()">Enregistrer ma journée</button>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>📚 Mes anciennes journées</h2>
+  <div id="journalHistory"></div>
+ </div>
+</section>
+
+<section id="focus" class="section">
+ <h1>⏱️ Concentration</h1>
+ <p class="muted">Prends le temps de te concentrer sur une seule chose.</p>
+ <div class="card timer">
+  <div class="tag">MODE POMODORO</div>
+  <div class="timer-display" id="timerDisplay">25:00</div>
+  <div class="form" style="justify-content:center">
+   <button class="btn primary" id="timerStart" onclick="toggleTimer()">▶ Démarrer</button>
+   <button class="btn" onclick="resetTimer()">↺ Réinitialiser</button>
+  </div>
+  <div class="form" style="justify-content:center">
+   <button class="btn" onclick="setTimer(15)">15 min</button>
+   <button class="btn" onclick="setTimer(25)">25 min</button>
+   <button class="btn" onclick="setTimer(45)">45 min</button>
+  </div>
+  <p class="small" id="timerMessage">Une session terminée rapporte 25 XP et 5 pièces.</p>
+ </div>
+</section>
+
+<section id="rewards" class="section">
+ <h1>🏆 Récompenses</h1>
+ <p class="muted">Chaque effort compte. Débloque tes récompenses !</p>
+ <div class="card">
+  <div class="row"><h2>🪙 Ma boutique</h2><strong id="shopCoins">0 pièces</strong></div>
+  <div id="shop"></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>🏅 Mes badges</h2>
+  <div class="grid" id="badges"></div>
+ </div>
+</section>
+
+<section id="settings" class="section">
+ <h1>⚙️ Réglages</h1>
+ <div class="card">
+  <h2>🎨 Apparence</h2>
+  <div class="form">
+   <button class="btn" onclick="setTheme('dark')">🌙 Sombre</button>
+   <button class="btn" onclick="setTheme('light')">☀️ Clair</button>
+   <button class="btn" onclick="setTheme('green')">🌿 Vert</button>
+   <button class="btn" onclick="setTheme('pink')">🌸 Rose</button>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>💾 Sauvegarde</h2>
+  <p class="small">Exporte tes données pour les conserver ou les transférer vers un autre appareil.</p>
+  <div class="form">
+   <button class="btn primary" onclick="exportData()">⬇ Exporter mes données</button>
+   <label class="btn">⬆ Importer<input type="file" accept=".json,application/json" onchange="importData(event)" hidden></label>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>ℹ️ À propos</h2>
+  <p>LifeScore — Your Life, Your Level.</p>
+  <p class="small">Version 1.0 · Application personnelle de progression.</p>
+  <button class="btn danger" onclick="resetData()">Réinitialiser toutes mes données</button>
+ </div>
+</section>
+
+<div class="footer">LIFESCORE ✦ YOUR LIFE, YOUR LEVEL</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const KEY="lifescore_v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const defaultData=()=>({
+ xp:0,coins:0,habits:[],tasks:[],journal:{},history:{},
+ theme:"dark",sessions:0,completedTasks:0,completedHabits:0,
+ streak:0,lastActive:"",ownedThemes:["dark"],activeTheme:"dark"
+});
+let data;
+try{data={...defaultData(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}
+catch(e){data=defaultData()}
+let timerSeconds=1500,timerRunning=false,timerInterval=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toast(msg){
+ const el=document.getElementById("toast");
+ el.textContent=msg;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2200);
+}
+function level(){return Math.floor(data.xp/100)+1}
+function xpInLevel(){return data.xp%100}
+function addXP(n,coins=0){
+ data.xp+=n;data.coins+=coins;
+ toast("+"+n+" XP  ·  +"+coins+" pièces 🪙");
+}
+function updateStreak(){
+ const t=today();
+ if(data.lastActive!==t){
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  data.streak=data.lastActive===yesterday.toISOString().slice(0,10)?data.streak+1:1;
+  data.lastActive=t;
+ }
+}
+function showTab(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ if(id==="journal")loadJournal();
+ render();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+function addHabit(){
+ const input=document.getElementById("habitInput"),name=input.value.trim();
+ if(!name)return toast("Écris le nom de ton habitude.");
+ data.habits.push({id:Date.now(),name,done:[]});
+ input.value="";save();toast("Habitude ajoutée !");
+}
+function toggleHabit(id){
+ const h=data.habits.find(x=>x.id===id);if(!h)return;
+ const t=today();
+ if(h.done.includes(t)){
+  h.done=h.done.filter(x=>x!==t);
+  data.xp=Math.max(0,data.xp-20);data.coins=Math.max(0,data.coins-5);
+  data.completedHabits=Math.max(0,data.completedHabits-1);
+  toast("Habitude décochée.");
+ }else{
+  h.done.push(t);addXP(20,5);data.completedHabits++;updateStreak();
+ }
+ save();
+}
+function deleteHabit(id){
+ if(!confirm("Supprimer cette habitude ?"))return;
+ data.habits=data.habits.filter(h=>h.id!==id);save();
+}
+function addTask(){
+ const input=document.getElementById("taskInput"),name=input.value.trim();
+ if(!name)return toast("Écris ton objectif.");
+ data.tasks.push({id:Date.now(),name,done:false,created:today()});
+ input.value="";save();toast("Objectif créé !");
+}
+function toggleTask(id){
+ const t=data.tasks.find(x=>x.id===id);if(!t)return;
+ if(t.done){
+  t.done=false;data.xp=Math.max(0,data.xp-50);data.coins=Math.max(0,data.coins-15);
+  data.completedTasks=Math.max(0,data.completedTasks-1);
+ }else{
+  t.done=true;addXP(50,15);data.completedTasks++;updateStreak();
+ }
+ save();
+}
+function deleteTask(id){
+ if(!confirm("Supprimer cet objectif ?"))return;
+ data.tasks=data.tasks.filter(t=>t.id!==id);save();
+}
+function dailyMissions(){
+ const t=today();
+ return [
+  {id:"m1",name:"Valider une habitude",ok:data.habits.some(h=>h.done.includes(t))},
+  {id:"m2",name:"Terminer un objectif",ok:data.tasks.some(x=>x.done)},
+  {id:"m3",name:"Écrire dans son journal",ok:!!data.journal[t]?.text?.trim()},
+  {id:"m4",name:"Faire une session de concentration",ok:(data.history[t]?.sessions||0)>0}
+ ];
+}
+function render(){
+ const t=today();
+ const done=data.habits.filter(h=>h.done.includes(t)).length;
+ const total=data.habits.length;
+ const score=total?Math.round(done/total*100):0;
+ document.getElementById("todayDate").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ document.getElementById("dailyScore").textContent=score+"/100";
+ document.getElementById("dailyBar").style.width=score+"%";
+ document.getElementById("dailyText").textContent=total?done+" habitude(s) sur "+total+" terminée(s).":"Ajoute ta première habitude pour commencer.";
+ document.getElementById("xpTotal").textContent=data.xp+" XP";
+ document.getElementById("levelLabel").textContent="Niveau "+level();
+ document.getElementById("levelProgressText").textContent=xpInLevel()+" / 100 XP";
+ document.getElementById("levelBar").style.width=xpInLevel()+"%";
+ document.getElementById("habitCount").textContent=done+"/"+total;
+ document.getElementById("taskCount").textContent=data.completedTasks;
+ document.getElementById("coinTotal").textContent="🪙 "+data.coins;
+ document.getElementById("coinHeader").textContent="🪙 "+data.coins;
+ document.getElementById("dayStreak").textContent="🔥 "+data.streak+" jour(s)";
+ document.getElementById("habitDate").textContent=t;
+ document.getElementById("homeHabits").innerHTML=total?data.habits.slice(0,4).map(h=>habitHTML(h)).join(""):'<div class="empty">Aucune habitude pour le moment.</div>';
+ document.getElementById("habitList").innerHTML=total?data.habits.map(h=>habitHTML(h,true)).join(""):'<div class="empty">Ajoute ta première habitude !</div>';
+ document.getElementById("homeMissions").innerHTML=dailyMissions().map(m=>`<div class="item"><span>${m.ok?"✅":"⬜"} ${esc(m.name)}</span><span class="tag">${m.ok?"Fait":"À faire"}</span></div>`).join("");
+ document.getElementById("taskList").innerHTML=data.tasks.length?data.tasks.map(x=>`<div class="item"><div class="item-info"><strong style="${x.done?"text-decoration:line-through;opacity:.5":""}">${esc(x.name)}</strong><small>${x.done?"Terminé":"À faire"}</small></div><input class="check" type="checkbox" ${x.done?"checked":""} onchange="toggleTask(${x.id})"><button class="icon-btn" onclick="deleteTask(${x.id})">✕</button></div>`).join(""):'<div class="empty">Aucun objectif. Ajoute-en un !</div>';
+ document.getElementById("statsXP").textContent=data.xp;
+ document.getElementById("statsHabits").textContent=data.completedHabits;
+ document.getElementById("statsTasks").textContent=data.completedTasks;
+ document.getElementById("records").innerHTML=`<div class="item"><span>Niveau atteint</span><strong>${level()}</strong></div><div class="item"><span>Série actuelle</span><strong>${data.streak} jour(s)</strong></div><div class="item"><span>Sessions de concentration</span><strong>${data.sessions}</strong></div>`;
+ renderChart();
+ renderJournalHistory();
+ renderRewards();
+ document.body.className=data.activeTheme||"dark";
+}
+function habitHTML(h,full=false){
+ const done=h.done.includes(today());
+ return `<div class="item"><div class="item-info"><strong>${esc(h.name)}</strong><small>${done?"Fait aujourd'hui":"Pas encore fait aujourd'hui"}</small></div><input class="check" type="checkbox" ${done?"checked":""} onchange="toggleHabit(${h.id})">${full?`<button class="icon-btn" onclick="deleteHabit(${h.id})">✕</button>`:""}</div>`;
+}
+function renderChart(){
+ const el=document.getElementById("weekChart");let html="";
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);
+  const key=d.toISOString().slice(0,10);
+  const count=data.habits.filter(h=>h.done.includes(key)).length;
+  const xp=count*20;
+  const height=Math.min(100,Math.max(3,xp/2));
+  html+=`<div class="bar-col"><div class="bar" style="height:${height}px"></div><small>${d.toLocaleDateString("fr-FR",{weekday:"short"})}</small></div>`;
+ }
+ el.innerHTML=html;
+}
+function saveJournal(){
+ const t=today(),text=document.getElementById("journalText").value,mood=document.getElementById("mood").value;
+ if(!text.trim())return toast("Écris quelques mots avant d'enregistrer.");
+ const existed=!!data.journal[t];
+ data.journal[t]={text,mood};
+ if(!existed){addXP(10,2);updateStreak()}
+ save();toast("Ta journée est enregistrée !");
+}
+function loadJournal(){
+ const j=data.journal[today()]||{};
+ document.getElementById("journalText").value=j.text||"";
+ document.getElementById("mood").value=j.mood||"😄";
+}
+function renderJournalHistory(){
+ const el=document.getElementById("journalHistory");
+ const entries=Object.entries(data.journal).sort((a,b)=>b[0].localeCompare(a[0]));
+ el.innerHTML=entries.length?entries.map(([date,j])=>`<div class="item"><div class="item-info"><strong>${date} ${j.mood||""}</strong><small>${esc(j.text.slice(0,120))}${j.text.length>120?"…":""}</small></div></div>`).join(""):'<div class="empty">Ton journal est encore vide.</div>';
+}
+function setTimer(minutes){
+ if(timerRunning)return toast("Arrête le chronomètre avant de changer.");
+ timerSeconds=minutes*60;updateTimerDisplay();
+}
+function updateTimerDisplay(){
+ const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+ document.getElementById("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function toggleTimer(){
+ if(timerRunning){
+  clearInterval(timerInterval);timerRunning=false;
+  document.getElementById("timerStart").textContent="▶ Reprendre";
+ }else{
+  timerRunning=true;document.getElementById("timerStart").textContent="⏸ Pause";
+  timerInterval=setInterval(()=>{
+   timerSeconds--;updateTimerDisplay();
+   if(timerSeconds<=0){
+    clearInterval(timerInterval);timerRunning=false;timerSeconds=1500;
+    data.sessions++;data.history[today()]??={sessions:0};data.history[today()].sessions++;
+    addXP(25,5);updateTimerDisplay();save();
+    document.getElementById("timerStart").textContent="▶ Démarrer";
+    toast("Session terminée ! Bravo 🎉");
+   }
+  },1000);
+ }
+}
+function resetTimer(){
+ clearInterval(timerInterval);timerRunning=false;timerSeconds=1500;
+ document.getElementById("timerStart").textContent="▶ Démarrer";updateTimerDisplay();
+}
+const themes=[
+ {id:"dark",name:"Sombre",cost:0,emoji:"🌙"},
+ {id:"light",name:"Clair",cost:0,emoji:"☀️"},
+ {id:"green",name:"Nature",cost:50,emoji:"🌿"},
+ {id:"pink",name:"Rose",cost:50,emoji:"🌸"}
+];
+function renderRewards(){
+ document.getElementById("shopCoins").textContent=data.coins+" pièces";
+ document.getElementById("shop").innerHTML=themes.map(th=>{
+  const owned=data.ownedThemes.includes(th.id);
+  const active=data.activeTheme===th.id;
+  return `<div class="item"><div><strong>${th.emoji} ${th.name}</strong><div class="small">${owned?"Débloqué":th.cost+" pièces"}</div></div><button class="btn ${active?"primary":""}" ${active||(!owned&&data.coins<th.cost)?"disabled":""} onclick="buyTheme('${th.id}')">${active?"Actif":owned?"Utiliser":"Acheter"}</button></div>`;
+ }).join("");
+ const badges=[
+  ["🌱","Premier pas",data.habits.some(h=>h.done.length>0)],
+  ["🔥","Régulier",data.streak>=3],
+  ["⚡","100 XP",data.xp>=100],
+  ["🏆","500 XP",data.xp>=500],
+  ["🎯","Premier objectif",data.completedTasks>=1],
+  ["📔","Première pensée",Object.keys(data.journal).length>=1],
+  ["⏱️","Concentré",data.sessions>=1],
+  ["💎","Niveau 10",level()>=10]
+ ];
+ document.getElementById("badges").innerHTML=badges.map(b=>`<div class="badge-card ${b[2]?"":"locked"}"><div class="emoji">${b[0]}</div><strong>${b[1]}</strong><div class="small">${b[2]?"Débloqué":"Verrouillé"}</div></div>`).join("");
+}
+function buyTheme(id){
+ const th=themes.find(x=>x.id===id);if(!th)return;
+ if(!data.ownedThemes.includes(id)){
+  if(data.coins<th.cost)return toast("Pas assez de pièces !");
+  data.coins-=th.cost;data.ownedThemes.push(id);
+ }
+ data.activeTheme=id;save();toast("Thème activé !");
+}
+function setTheme(id){data.activeTheme=id;save()}
+function cycleTheme(){
+ const ids=["dark","light","green","pink"];
+ const next=ids[(ids.indexOf(data.activeTheme)+1)%ids.length];
+ setTheme(next);
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="lifescore-sauvegarde.json";a.click();
+ URL.revokeObjectURL(url);toast("Sauvegarde exportée !");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   if(!Array.isArray(imported.habits)||!Array.isArray(imported.tasks))throw Error();
+   data={...defaultData(),...imported};save();toast("Sauvegarde importée !");
+  }catch(e){toast("Fichier de sauvegarde invalide.");}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("Attention : toutes tes données seront supprimées. Continuer ?"))return;
+ data=defaultData();save();toast("Données réinitialisées.");
+}
+updateTimerDisplay();
+loadJournal();
+render();
+</script>
+</body>
+</html>
